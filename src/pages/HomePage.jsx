@@ -16,13 +16,13 @@ export default function HomePage() {
     <>
       <section className="hero">
         <div className="badge"><Anchor size={14} /> IKABAY Martinique</div>
-        <h1>Votre marketplace Martinique & Caraïbes<br />du stock local au sourcing international</h1>
+        <h1>Votre boutique Martinique & Caraïbes<br />Express, achats groupés et stock local</h1>
         <p style={{ maxWidth: 760 }}>
-          Recherchez parmi plusieurs univers : maison, téléphone, cuisine, beauté, sport, auto, voyage, marine et plus encore. Le stock local, le catalogue fournisseur, le reconditionné et le sourcing sont clairement séparés. Disponibilité, livraison et prix final sont confirmés avant paiement.
+          Recherchez parmi plusieurs univers : maison, téléphone, cuisine, beauté, sport, auto, voyage, marine et plus encore. Choisissez le stock local, la livraison internationale ou les futurs achats groupés. Disponibilité, livraison et prix final sont confirmés avant paiement.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
-          <Link className="btn btnPrimary" to="/destockage"><Package size={17} /> Voir le stock local</Link>
-          <Link className="btn btnSecondary" to="/marketplace"><Search size={17} /> Rechercher un produit</Link>
+          <Link className="btn btnPrimary" to="/marketplace"><ShoppingCart size={17} /> Faire mes achats</Link>
+          <Link className="btn btnSecondary" to="/achats-groupes"><Truck size={17} /> Achats groupés</Link>
         </div>
       </section>
 
@@ -50,7 +50,7 @@ export default function HomePage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14 }}>
           {featuredLocal.map((product) => (
             <article key={product.reference} className="card" style={{ padding: 16 }}>
-              <span className="badge" style={{ background: '#dcfce7', color: '#166534' }}><CheckCircle size={13} /> En stock</span>
+              <span className="badge" style={{ background: '#dcfce7', color: '#166534' }}><CheckCircle size={13} /> Inventaire enregistré</span>
               <h3 style={{ fontSize: 16, margin: '10px 0 4px' }}>{product.name}</h3>
               <div style={{ fontSize: 12, color: '#60716f' }}>Réf. {product.reference} · stock {product.stock}</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: '#0a4a5c', marginTop: 10 }}>{euro(product.price)}</div>

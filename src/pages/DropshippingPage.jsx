@@ -4,6 +4,7 @@ import {
   getProviderStatus, searchProviderProducts, getProviderProduct,
   getProviderStock, getProviderFreight
 } from '../services/dropshippingApi';
+import { Link } from 'react-router-dom';
 import { waMessage } from '../utils/constants';
 
 const IKABAY_SERVICE_RATE = 0.12;
@@ -33,6 +34,8 @@ export default function DropshippingPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailMessage, setDetailMessage] = useState('');
   const [cart, setCart] = useState([]);
+  const [page,setPage] = useState(1);
+  const [hasMore,setHasMore] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -51,17 +54,20 @@ export default function DropshippingPage() {
     return () => { mounted = false; };
   }, []);
 
-  const searchProducts = async (term, providerOverride = provider) => {
+  const searchProducts = async (term, providerOverride = provider, nextPage = 1) => {
     if (!providerOverride) return;
     setLoading(true);
     setMessage('');
     try {
-      const data = await searchProviderProducts(providerOverride, { query: term, size: 24 });
+      const data = await searchProviderProducts(providerOverride, { query: term, size: 24, page: nextPage });
       setProducts(data.items || []);
+      setPage(nextPage);
+      setHasMore((data.items || []).length === 24 && (data.total == null || nextPage * 24 < data.total));
       if (!(data.items || []).length) setMessage('Aucun produit trouvé. Essayez une autre recherche.');
     } catch {
       setProducts([]);
-      setMessage('Recherche momentanément indisponible.');
+      setHasMore(false);
+      setMessage('Catalogue international momentanément indisponible. Consultez le stock local ou les achats groupés.');
     } finally {
       setLoading(false);
     }
@@ -96,7 +102,7 @@ export default function DropshippingPage() {
   const openDetails = async (product) => {
     if (product.provider !== 'cj') {
       setQuery(product.name);
-      setMessage('Ce produit est disponible sur demande. Envoyez-nous la référence pour confirmation.');
+      setMessage('Ce produit est en consultation uniquement ; commande non disponible.');
       return;
     }
     setDetailLoading(true);
@@ -217,7 +223,7 @@ export default function DropshippingPage() {
       {detail && (
         <div className="card" style={{ padding: 20, marginBottom: 26, border: '1px solid #cfe4df' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'start' }}>
-            <div><div className="badge" style={{ marginBottom: 8 }}><Check size={13} /> Disponibilité vérifiée</div><h2 style={{ margin: 0 }}>{detail.name}</h2></div>
+            <div><div className="badge" style={{ marginBottom: 8 }}><Check size={13} /> {totalStock(stock)>0 && freight.length ? "Stock et fret consultés" : "Disponibilité à confirmer"}</div><h2 style={{ margin: 0 }}>{detail.name}</h2></div>
             <button onClick={() => setDetail(null)} aria-label="Fermer" style={{ border: 0, background: '#eef5f3', borderRadius: 999, width: 36, height: 36, cursor: 'pointer' }}><X size={18} /></button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: 20, marginTop: 18 }}>
@@ -241,9 +247,7 @@ export default function DropshippingPage() {
                   {estimatedPublicPrice ? usd(estimatedPublicPrice) : 'À confirmer'}
                 </div>
                 {priceBreakdown && <div style={{ display: 'grid', gap: 4, marginTop: 10, fontSize: 12, color: '#60716f' }}>
-                  <div>Produit fournisseur : <strong>{usd(priceBreakdown.supplier)}</strong></div>
-                  <div>Transport fournisseur : <strong>{usd(priceBreakdown.freight)}</strong></div>
-                  <div>Service IKABAY : <strong>{usd(priceBreakdown.service)}</strong> (12 %, minimum 3 USD)</div>
+                  <div>Estimation produit et acheminement inclus ; taxes locales à confirmer.</div>
                 </div>}
                 {cheapestFreight && <div style={{ fontSize: 12, color: '#60716f', marginTop: 6 }}>Délai indicatif : {cheapestFreight.estimatedDays || 'à confirmer'} jours</div>}
                 <div style={{ fontSize: 11, color: '#73837f', marginTop: 8 }}>Le prix final en EUR, les taxes locales et autres frais éventuels sont confirmés avant paiement. Aucun débit automatique n’est déclenché à ce stade.</div>
@@ -256,7 +260,7 @@ export default function DropshippingPage() {
         </div>
       )}
       <div className="sectionTitle">
-        <h2>Produits disponibles à la commande</h2>
+        <h2>Catalogue international</h2>
         <p>Sélectionnez un produit pour vérifier son stock, sa variante et son estimation livrée.</p>
       </div>
 
@@ -272,7 +276,7 @@ export default function DropshippingPage() {
                 <div style={{ height: 170, display: 'grid', placeItems: 'center', background: '#f3f6f5' }}><Package size={38} color="#86a19b" /></div>
               )}
               <div style={{ padding: 16 }}>
-                <span className="badge" style={{ background: '#dcfce7', color: '#166534' }}>Disponible à vérifier</span>
+                <span className="badge" style={{ background: '#dcfce7', color: '#166534' }}>Catalogue fournisseur</span>
                 <h3 style={{ fontSize: 16, margin: '10px 0 6px' }}>{product.name}</h3>
                 <p style={{ fontSize: 12, color: '#60716f', minHeight: 34 }}>Prix livré calculé après vérification de la variante et du transport.</p>
                 <button className="btn btnPrimary" style={{ width: '100%', marginTop: 8 }} onClick={() => openDetails(product)}>
@@ -283,12 +287,12 @@ export default function DropshippingPage() {
           ))}
         </div>
       )}
-      <div className="card" style={{ padding: 18, marginTop: 24, background: '#f8fbfa' }}>
-        <strong>Besoin d’un produit précis ?</strong>
-        <p style={{ margin: '6px 0 12px', color: '#60716f' }}>Envoyez-nous le nom, une photo ou une référence. Nous vérifions la disponibilité et le prix livré en Martinique.</p>
-        <a className="btn btnSecondary" href={waMessage('Bonjour IKABAY, je recherche un produit précis. Voici ma demande :')} target="_blank" rel="noreferrer">
-          <MessageCircle size={16} /> Demander sur WhatsApp
-        </a>
+      <div style={{display:'flex',gap:10,marginTop:20,flexWrap:'wrap'}}>
+        <button className="btn btnSecondary" disabled={loading||page<=1} onClick={()=>searchProducts(query,provider,page-1)}>Page précédente</button>
+        <span>Page {page}</span>
+        <button className="btn btnSecondary" disabled={loading||!hasMore} onClick={()=>searchProducts(query,provider,page+1)}>Page suivante</button>
+        <Link className="btn btnSecondary" to="/destockage">Stock local</Link>
+        <Link className="btn btnSecondary" to="/achats-groupes">Achats groupés</Link>
       </div>
     </section>
   );

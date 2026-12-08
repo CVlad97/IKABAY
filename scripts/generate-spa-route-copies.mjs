@@ -6,6 +6,9 @@ const indexPath = join(distDir, 'index.html');
 
 const routes = [
   'catalogue',
+  'achats-groupes',
+  'devis',
+  'rfq',
   'destockage',
   'dropshipping',
   'marketplace',
