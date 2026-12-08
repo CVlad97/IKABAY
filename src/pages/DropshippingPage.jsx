@@ -137,19 +137,22 @@ export default function DropshippingPage() {
       setDetailLoading(false);
     }
   };
-  const cheapestFreight = freight[0] || null;
+  const cheapestFreight = [...freight].filter(f => f.price != null && f.price !== '' && Number.isFinite(Number(f.price)) && Number(f.price) >= 0).sort((a,b) => Number(a.price)-Number(b.price))[0] || null;
   const priceBreakdown = useMemo(() => {
     if (!variant || !cheapestFreight) return null;
-    const supplier = Number(variant.price || 0);
+    const supplier = Number(variant.price);
+    if (!Number.isFinite(supplier) || supplier <= 0) return null;
     const freightCost = Number(cheapestFreight.price || 0);
-    const subtotal = supplier + freightCost;
+    const extras = [cheapestFreight.taxesFee, cheapestFreight.clearanceFee].map(v=>Number(v ?? 0));
+    if (extras.some(v=>!Number.isFinite(v)||v<0)) return null;
+    const subtotal = supplier + freightCost + extras.reduce((a,b)=>a+b,0);
     const service = Math.max(IKABAY_MIN_SERVICE_USD, subtotal * IKABAY_SERVICE_RATE);
     return { supplier, freight: freightCost, service, total: subtotal + service };
   }, [variant, cheapestFreight]);
   const estimatedPublicPrice = priceBreakdown?.total || null;
 
   const addCurrentToCart = () => {
-    if (!detail || !variant || !estimatedPublicPrice) return;
+    if (!detail || !variant || !estimatedPublicPrice || totalStock(stock) <= 0) return;
     const item = {
       key: `${detail.id}:${variant.vid}`,
       name: detail.name,
@@ -196,7 +199,7 @@ export default function DropshippingPage() {
             <div><strong><ShoppingCart size={16} /> Ma commande : {cart.length} article{cart.length > 1 ? 's' : ''}</strong><div style={{ color: '#60716f' }}>Total estimatif : {usd(cartTotal)}</div></div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn btnSecondary" onClick={() => setCart([])}><Trash2 size={15} /> Vider</button>
-              <a className="btn btnPrimary" href={orderUrl} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Commander</a>
+              <a className="btn btnPrimary" href={orderUrl} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Demander confirmation</a>
             </div>
           </div>
         </div>
@@ -284,7 +287,7 @@ export default function DropshippingPage() {
           {products.map((product) => (
             <article key={`${product.provider}-${product.id}`} className="card" style={{ padding: 0, overflow: 'hidden' }}>
               {product.image ? (
-                <img src={product.image} alt="" loading="lazy" style={{ width: '100%', height: 210, objectFit: 'cover', background: '#f3f6f5' }} />
+                <img src={product.image} alt={product.name} loading="lazy" style={{ width: '100%', height: 210, objectFit: 'cover', background: '#f3f6f5' }} />
               ) : (
                 <div style={{ height: 170, display: 'grid', placeItems: 'center', background: '#f3f6f5' }}><Package size={38} color="#86a19b" /></div>
               )}
