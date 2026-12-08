@@ -4,6 +4,7 @@ import { Ship, MessageCircle, Menu, X, Mail } from 'lucide-react';
 import { WHATSAPP_URL, APP_NAME, APP_EMAIL } from './utils/constants';
 import './styles.css';
 
+const WhatsAppPage = React.lazy(() => import('./pages/WhatsAppPage'));
 const SelectionPage = React.lazy(() => import('./pages/SelectionPage'));
 const GroupBuyPage = React.lazy(() => import('./pages/GroupBuyPage'));
 const HomePage = React.lazy(() => import('./pages/HomePage'));
@@ -27,6 +28,7 @@ function Layout({ children }) {
     { to: '/achats-groupes', label: 'Achats groupés' },
     { to: '/marine', label: 'Marine' },
     { to: '/suivi', label: 'Suivi' },
+    { to: '/whatsapp', label: 'Devis WhatsApp' },
     { to: '/contact', label: 'Contact' },
   ];
 
@@ -101,8 +103,9 @@ export default function App() {
             <Route path="/destockage" element={<DestockagePage />} />
             <Route path="/achats-groupes" element={<GroupBuyPage />} />
             <Route path="/marketplace" element={<DropshippingPage />} />
-            <Route path="/devis" element={<Navigate to="/marketplace" replace />} />
-            <Route path="/rfq" element={<Navigate to="/marketplace" replace />} />
+            <Route path="/whatsapp" element={<WhatsAppPage />} />
+            <Route path="/devis" element={<Navigate to="/whatsapp" replace />} />
+            <Route path="/rfq" element={<Navigate to="/whatsapp" replace />} />
             <Route path="/catalogue" element={<Navigate to="/marketplace" replace />} />
             <Route path="/dropshipping" element={<Navigate to="/marketplace" replace />} />
             <Route path="/showroom" element={<ShowroomPage />} />
