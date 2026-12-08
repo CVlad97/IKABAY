@@ -4,6 +4,7 @@ import { Ship, MessageCircle, Menu, X, Mail } from 'lucide-react';
 import { WHATSAPP_URL, APP_NAME, APP_EMAIL } from './utils/constants';
 import './styles.css';
 
+const SelectionPage = React.lazy(() => import('./pages/SelectionPage'));
 const GroupBuyPage = React.lazy(() => import('./pages/GroupBuyPage'));
 const HomePage = React.lazy(() => import('./pages/HomePage'));
 const DestockagePage = React.lazy(() => import('./pages/DestockagePage'));
@@ -105,7 +106,7 @@ export default function App() {
             <Route path="/catalogue" element={<Navigate to="/marketplace" replace />} />
             <Route path="/dropshipping" element={<Navigate to="/marketplace" replace />} />
             <Route path="/showroom" element={<ShowroomPage />} />
-            <Route path="/marine" element={<MarinePage />} />
+            <Route path="/marine" element={<SelectionPage />} />
             <Route path="/suivi" element={<TrackingPage />} />
             <Route path="/transport" element={<TransportPage />} />
             <Route path="/contact" element={<ContactPage />} />

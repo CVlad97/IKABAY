@@ -65,7 +65,7 @@ export default function HomePage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
           <div className="card" style={{ padding: 18 }}><ShoppingCart size={22} /><h3>1. Choisissez</h3><p style={{ color: '#60716f' }}>Sélectionnez un article local ou un produit de la boutique internationale.</p></div>
           <div className="card" style={{ padding: 18 }}><Truck size={22} /><h3>2. Nous vérifions</h3><p style={{ color: '#60716f' }}>Stock, variante, livraison Martinique et prix final sont confirmés.</p></div>
-          <div className="card" style={{ padding: 18 }}><MessageCircle size={22} /><h3>3. Confirmez</h3><p style={{ color: '#60716f' }}>Votre commande est reprise sur WhatsApp avant paiement.</p></div>
+          <div className="card" style={{ padding: 18 }}><MessageCircle size={22} /><h3>3. Confirmez</h3><p style={{ color: '#60716f' }}>Votre sélection est transmise avant confirmation du paiement et de la livraison.</p></div>
         </div>
       </section>
 
