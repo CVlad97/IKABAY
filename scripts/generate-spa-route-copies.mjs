@@ -8,6 +8,7 @@ const routes = [
   'catalogue',
   'achats-groupes',
   'devis',
+  'whatsapp',
   'rfq',
   'destockage',
   'dropshipping',
