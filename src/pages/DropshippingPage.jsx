@@ -44,7 +44,7 @@ export default function DropshippingPage() {
       const list = data.providers || [];
       const nextProvider = list.find((item) => item.id === 'cj' && item.status === 'configured') ? 'cj' : 'printful';
       setProvider(nextProvider);
-      searchProducts('home', nextProvider);
+      searchProducts('home', nextProvider, 1, true);
     }).catch(() => {
       if (mounted) {
         setLoading(false);
@@ -54,7 +54,7 @@ export default function DropshippingPage() {
     return () => { mounted = false; };
   }, []);
 
-  const searchProducts = async (term, providerOverride = provider, nextPage = 1) => {
+  const searchProducts = async (term, providerOverride = provider, nextPage = 1, allowFallback = false) => {
     if (!providerOverride) return;
     setLoading(true);
     setMessage('');
@@ -65,6 +65,19 @@ export default function DropshippingPage() {
       setHasMore((data.items || []).length === 24 && (data.total == null || nextPage * 24 < data.total));
       if (!(data.items || []).length) setMessage('Aucun produit trouvé. Essayez une autre recherche.');
     } catch {
+      if (allowFallback && providerOverride === 'cj') {
+        setProvider('printful');
+        try {
+          const fallback = await searchProviderProducts('printful', { query: '', size: 24, page: 1 });
+          setProducts(fallback.items || []);
+          setPage(1);
+          setHasMore((fallback.items || []).length === 24);
+          setQuery('');
+          setActiveCategory('');
+          setMessage('Catalogue de personnalisation en consultation. La boutique CJ est temporairement indisponible ; aucun achat Printful n’est encore activé.');
+          return;
+        } catch { /* fail closed */ }
+      }
       setProducts([]);
       setHasMore(false);
       setMessage('Catalogue international momentanément indisponible. Consultez le stock local ou les achats groupés.');
